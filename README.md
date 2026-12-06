@@ -8,7 +8,7 @@ Aklıma bu geldi: Bugün bir araba şirketinin "benzin doldurmak kadar hızlı" 
 
 ## Ben nasıl kullanıyorum?
 
-1. Ben bu klasörde `python3 -m http.server 8000` çalıştırıyorum. Sonra `http://localhost:8000` açıyorum.
+1. Ben `index.html` dosyasına çift tıklıyorum; sayfa tarayıcıda açılıyor, sunucu gerekmiyor.
 2. Ben mesafeyi ve ortalama hızı yazıyorum. Hazır düğmelerle **İstanbul–Ankara (~450 km)**, **İstanbul–İzmir (~560 km)** ya da **1.000 km** seçebiliyorum.
 3. Ben hazır bir elektrikli araç seçiyorum ya da kendi değerlerimi yazıyorum: batarya, tüketim, aracın en çok kaç kW şarj alabildiği, yola kaç % ile çıktığım, durakta kaça kadar dolduracağım ve hiç inmek istemediğim seviye.
 4. Ben şarj istasyonunu seçiyorum: **11 kW**, **50 kW**, **150 kW**, **350 kW** ya da **1.000 kW**.
@@ -21,6 +21,7 @@ Ayarlarım bu tarayıcıda kalıyor. **Örnekteki fiyatlar ve araç değerleri u
 
 ## Ben içeride ne yaptım?
 
+- **Tek dosya:** `index.html` her şeyin içine gömülü olduğu tek bir dosya, çift tıklayınca açılsın diye (tarayıcılar dosyadan açılan sayfada ayrı JavaScript modül dosyasını yüklemiyor). Sayfanın iskeleti `sayfa.html`'de, stiller `style.css`'te, kod `core.mjs` ve `app.mjs`'te; `node yap.mjs` bunları birleştirip `index.html`'i üretiyor. Kaynaklardan birini değiştirirsem `node yap.mjs`'i yeniden çalıştırıyorum.
 Ben şarjı basit bir eğriyle hesapladım. Batarya %50'ye kadar tam güçle doluyor. Sonra yavaşlıyor: %80'de gücün %35'i, %100'de %10'u kalıyor. Gerçek arabalar da doldukça yavaş şarj oluyor; benim eğrim onların aynısı değil ama fikri gösteriyor. Şarj süresini binde bir adımlarla toplayarak buldum. Aracın alabildiği güç istasyondan düşükse aracın gücünü kullandım.
 
 Elektrikli yolculukta ben şöyle yaptım: Araba rezerv seviyesine inene kadar gidiyor. Orada duruyor. Yolun kalanına yetecekse sadece yetecek kadar (biraz da pay bırakarak) şarj ediyor; yetmiyorsa hedef yüzdeye kadar dolduruyor. Böylece son durakta boşuna beklemiyor. Her durağa park ve ödeme için birkaç dakika ekledim.

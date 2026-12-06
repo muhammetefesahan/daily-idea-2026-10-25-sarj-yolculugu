@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- Bu dosya sayfa.html, style.css, core.mjs ve app.mjs dosyalarından "node yap.mjs" ile üretilir. Değişikliği o dosyalarda yap. -->
 <html lang="tr">
 <head>
 <meta charset="utf-8">
@@ -9,7 +10,75 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<style>
+/* Şarj Yolculuğu: stiller */
+:root{
+  --ink:#0d0709; --ink2:#1a0d10; --ink3:#24131a; --border:#3a1a1e;
+  --cream:#fff1d2; --dim:#a8958c; --red:#c8322b; --red2:#9e2420;
+  --gold:#ffcf3a; --green:#5fcf7a; --orange:#ff8a3d; --teal:#5fd7ff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ink);color:var(--cream)}
+body{font:15px/1.5 Rubik,system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+.app{max-width:1200px;margin:0 auto;padding:20px 16px 40px}
+
+.top h1{margin:0 0 6px;font-size:30px;letter-spacing:-.5px}
+.top h1 span{color:var(--gold)}
+.lead{margin:0 0 18px;color:var(--dim);max-width:740px}
+
+.grid{display:grid;grid-template-columns:1fr 1.1fr;gap:16px;align-items:start}
+.card{min-width:0;background:var(--ink2);border:1px solid var(--border);border-radius:14px;padding:16px}
+.card h2{margin:16px 0 8px;font-size:16px}
+.card h2:first-child{margin-top:0}
+.card h2 small{font-weight:400;color:var(--dim);font-size:12px}
+.card h3{margin:16px 0 6px;font-size:14px;color:var(--dim);font-weight:500}
+.sub{margin:10px 0 6px;font-size:12px;color:var(--dim)}
+.hint{margin:8px 0;font-size:13px;color:var(--dim)}
+
+label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--dim)}
+input,select{background:var(--ink);border:1px solid var(--border);border-radius:7px;padding:6px 8px;min-width:0;width:100%;outline:none;color:var(--cream)}
+input:focus,select:focus{border-color:var(--gold)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+
+button{background:var(--ink3);border:1px solid var(--border);border-radius:8px;padding:6px 10px;cursor:pointer}
+button:hover{border-color:var(--gold)}
+button.on{background:var(--gold);border-color:var(--gold);color:var(--ink);font-weight:500}
+button.main{width:100%;margin-top:12px;background:var(--red);border-color:var(--red2);font-weight:500;padding:10px}
+.routes,.chargers{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.routes button,.chargers button{font-size:13px}
+
+.winner{font-size:22px;font-weight:700;margin-bottom:12px}
+.winner .ev{color:var(--teal)} .winner .gaz{color:var(--orange)}
+.lane{margin-bottom:10px}
+.laneHead{display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px}
+.laneHead span{color:var(--dim)}
+.track{position:relative;height:26px;border-radius:6px;background:var(--ink3);overflow:hidden;display:flex}
+.seg{height:100%}
+.seg.d{background:#3b4a5c} .seg.c{background:var(--teal)} .seg.f{background:var(--orange)}
+.car{position:absolute;top:2px;font-size:18px;line-height:22px;transform:translateX(-50%);transition:none}
+.legend{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--dim);flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-left:8px}
+.legend i.d{background:#3b4a5c} .legend i.c{background:var(--teal)} .legend i.f{background:var(--orange)}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.stat{background:var(--ink);border:1px solid var(--border);border-radius:10px;padding:8px;text-align:center}
+.stat b{display:block;font-size:20px}
+.stat span{font-size:12px;color:var(--dim)}
+.stops{margin:0;padding-left:20px;font-size:14px}
+.stops li{padding:3px 0}
+.stops li span{color:var(--dim)}
+.cost{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cost div{background:var(--ink);border:1px solid var(--border);border-radius:10px;padding:8px}
+.cost b{display:block;font-size:18px}
+.cost span{font-size:12px;color:var(--dim)}
+#err{color:var(--orange)}
+
+@media (max-width:900px){
+  .grid{grid-template-columns:1fr}
+  .top h1{font-size:24px}
+}
+</style>
 </head>
 <body>
 <div class="app">
@@ -82,6 +151,241 @@
     </section>
   </main>
 </div>
-<script type="module" src="app.mjs"></script>
+<script type="module">
+// ---- core.mjs ----
+const __core = (() => {
+// Şarj Yolculuğu: ekrana dokunmayan hesaplar (test.mjs bunları sınar)
+// Şarj eğrisi ve araç değerleri benim seçtiğim basit örneklerdir; gerçek bir aracın verisi değildir.
+
+const CHARGERS = [
+  { id: 'ac', ad: 'Ev / AC 11 kW', kw: 11 },
+  { id: 'dc50', ad: 'Yavaş DC 50 kW', kw: 50 },
+  { id: 'dc150', ad: 'Hızlı DC 150 kW', kw: 150 },
+  { id: 'dc350', ad: 'Çok hızlı 350 kW', kw: 350 },
+  { id: 'mw', ad: 'Megawatt 1000 kW', kw: 1000 }
+];
+
+const CARS = [
+  { id: 'orta', ad: 'Orta boy elektrikli', batarya: 60, tuketim: 16, maxKw: 130 },
+  { id: 'buyuk', ad: 'Büyük bataryalı', batarya: 85, tuketim: 18, maxKw: 250 },
+  { id: 'mw', ad: 'Megawatt destekli', batarya: 83, tuketim: 17, maxKw: 1000 }
+];
+
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+// Batarya doldukça şarj yavaşlar: %50'ye kadar tam güç, %80'de %35, %100'de %10
+function powerAt(soc, kw) {
+  if (soc < 0.5) return kw;
+  if (soc < 0.8) return kw * (1 - (soc - 0.5) / 0.3 * 0.65);
+  return kw * (0.35 - (soc - 0.8) / 0.2 * 0.25);
+}
+
+// a'dan b'ye (0–1) şarj kaç dakika sürer?
+function chargeMinutes(cap, from, to, kw) {
+  if (!(to > from) || !(kw > 0) || !(cap > 0)) return 0;
+  let min = 0;
+  const step = 0.001;
+  for (let s = from; s < to - 1e-9; s += step) {
+    const ds = Math.min(step, to - s);
+    min += (cap * ds) / powerAt(s + ds / 2, kw) * 60;
+  }
+  return min;
+}
+
+function sanitize(p) {
+  const n = (v, def) => (Number.isFinite(Number(v)) ? Number(v) : def);
+  return {
+    mesafe: clamp(n(p.mesafe, 450), 1, 5000),
+    hiz: clamp(n(p.hiz, 100), 10, 200),
+    batarya: clamp(n(p.batarya, 60), 10, 200),
+    tuketim: clamp(n(p.tuketim, 16), 5, 50),
+    maxKw: clamp(n(p.maxKw, 130), 3, 1500),
+    istasyonKw: clamp(n(p.istasyonKw, 150), 3, 1500),
+    baslangic: clamp(n(p.baslangic, 90), 5, 100) / 100,
+    hedef: clamp(n(p.hedef, 80), 20, 100) / 100,
+    rezerv: clamp(n(p.rezerv, 10), 0, 40) / 100,
+    durakEk: clamp(n(p.durakEk, 3), 0, 30),
+    kwhFiyat: Math.max(0, n(p.kwhFiyat, 0)),
+    depoMenzil: clamp(n(p.depoMenzil, 600), 50, 2000),
+    dolumDk: clamp(n(p.dolumDk, 5), 1, 30),
+    litre100: clamp(n(p.litre100, 7), 1, 30),
+    litreFiyat: Math.max(0, n(p.litreFiyat, 0))
+  };
+}
+
+// Elektrikli yolculuk: rezerve inince durur, gerekirse hedefe kadar, son durakta sadece yetecek kadar şarj eder
+function planEV(raw) {
+  const p = sanitize(raw);
+  if (p.hedef <= p.rezerv + 0.05) throw new Error('Şarj hedefi rezervden yüksek olmalı.');
+  const kw = Math.min(p.istasyonKw, p.maxKw);
+  const kmPerFull = p.batarya / p.tuketim * 100;           // %100 bataryayla gidilen km
+  let soc = p.baslangic, km = 0;
+  const stops = [];
+  let guard = 0;
+  while (km < p.mesafe - 1e-9) {
+    if (++guard > 200) throw new Error('Bu ayarlarla yolculuk bitmiyor.');
+    const kalan = p.mesafe - km;
+    const gidebilir = (soc - p.rezerv) * kmPerFull;
+    if (gidebilir >= kalan - 1e-9) { soc -= kalan / kmPerFull; km = p.mesafe; break; }
+    if (gidebilir <= 0 && stops.length && stops.at(-1).km === km) throw new Error('Şarj yetmiyor.');
+    km += Math.max(0, gidebilir);
+    soc = Math.min(soc, p.rezerv);
+    const lazim = (p.mesafe - km) / kmPerFull + p.rezerv + 0.02;  // %2 pay
+    const to = Math.min(p.hedef, Math.max(lazim, soc));
+    if (to <= soc + 1e-9) throw new Error('Şarj hedefi çok düşük.');
+    const dk = chargeMinutes(p.batarya, soc, to, kw);
+    stops.push({ km: Math.round(km), from: Math.round(soc * 100), to: Math.round(to * 100), dk, toplamDk: dk + p.durakEk, kwh: p.batarya * (to - soc) });
+    soc = to;
+  }
+  const surusDk = p.mesafe / p.hiz * 60;
+  const sarjDk = stops.reduce((t, s) => t + s.toplamDk, 0);
+  const kwh = p.mesafe / 100 * p.tuketim;
+  return { tip: 'ev', kw, stops, surusDk, durakDk: sarjDk, toplamDk: surusDk + sarjDk, varis: Math.round(soc * 100), enerji: kwh, maliyet: kwh * p.kwhFiyat };
+}
+
+// Benzinli yolculuk: depo dolu çıkar, menzil bitmeden doldurur
+function planGas(raw) {
+  const p = sanitize(raw);
+  const durak = Math.max(0, Math.ceil(p.mesafe / (p.depoMenzil * 0.9)) - 1); // %10 yedek bırakır
+  const stops = Array.from({ length: durak }, (_, i) => ({ km: Math.round((i + 1) * p.mesafe / (durak + 1)), dk: p.dolumDk, toplamDk: p.dolumDk }));
+  const surusDk = p.mesafe / p.hiz * 60;
+  const durakDk = durak * p.dolumDk;
+  const litre = p.mesafe / 100 * p.litre100;
+  return { tip: 'gaz', stops, surusDk, durakDk, toplamDk: surusDk + durakDk, enerji: litre, maliyet: litre * p.litreFiyat };
+}
+
+function compare(raw) {
+  const ev = planEV(raw), gaz = planGas(raw);
+  const fark = ev.toplamDk - gaz.toplamDk;
+  return { ev, gaz, farkDk: fark, kazanan: Math.abs(fark) < 1 ? 'berabere' : fark < 0 ? 'ev' : 'gaz' };
+}
+
+function fmtDk(min) {
+  const m = Math.round(min);
+  const h = Math.floor(m / 60), r = m % 60;
+  return h ? `${h} sa ${r} dk` : `${r} dk`;
+}
+
+// 1 dakikada kaç km menzil kazanılır (verilen başlangıçtan itibaren ortalama)
+function kmPerMinute(raw, from = 0.1, to = 0.8) {
+  const p = sanitize(raw);
+  const kw = Math.min(p.istasyonKw, p.maxKw);
+  const dk = chargeMinutes(p.batarya, from, to, kw);
+  const km = (to - from) * p.batarya / p.tuketim * 100;
+  return km / dk;
+}
+
+// Örnek: İstanbul–Ankara civarı. Fiyatlar uydurma örnek değerlerdir.
+const SAMPLE = {
+  mesafe: 450, hiz: 100, arac: 'orta', batarya: 60, tuketim: 16, maxKw: 130, istasyonKw: 150,
+  baslangic: 90, hedef: 80, rezerv: 10, durakEk: 3, kwhFiyat: 12,
+  depoMenzil: 650, dolumDk: 5, litre100: 7, litreFiyat: 50
+};
+
+return { CARS, CHARGERS, SAMPLE, chargeMinutes, clamp, compare, fmtDk, kmPerMinute, planEV, planGas, powerAt, sanitize };
+})();
+// ---- app.mjs ----
+// Şarj Yolculuğu: ekran ve düğmeler
+const { CHARGERS, CARS, SAMPLE, compare, kmPerMinute, fmtDk } = __core;
+
+const $ = id => document.getElementById(id);
+const STORE = 'sarj-yolculugu-v1';
+const FIELDS = ['mesafe', 'hiz', 'batarya', 'tuketim', 'maxKw', 'baslangic', 'hedef', 'rezerv', 'depoMenzil', 'dolumDk', 'litre100', 'kwhFiyat', 'litreFiyat', 'durakEk'];
+const tl = n => `${Math.round(n).toLocaleString('tr-TR')} ₺`;
+
+let p = { ...SAMPLE };
+let last = null;
+
+function save() { try { localStorage.setItem(STORE, JSON.stringify(p)); } catch { /* gizli sekme */ } }
+function load() { try { const d = JSON.parse(localStorage.getItem(STORE)); if (d) p = { ...SAMPLE, ...d }; } catch { /* örnekle başla */ } }
+
+/* ---------- form ---------- */
+$('arac').innerHTML = CARS.map(c => `<option value="${c.id}">${c.ad} (${c.batarya} kWh, en çok ${c.maxKw} kW)</option>`).join('') + '<option value="ozel">Kendi değerlerim</option>';
+$('chargers').innerHTML = CHARGERS.map(c => `<button type="button" data-kw="${c.kw}">${c.ad}</button>`).join('');
+
+function fill() {
+  for (const f of FIELDS) $(f).value = p[f];
+  $('arac').value = p.arac || 'ozel';
+  document.querySelectorAll('#chargers button').forEach(b => b.classList.toggle('on', +b.dataset.kw === +p.istasyonKw));
+}
+
+for (const f of FIELDS) $(f).addEventListener('input', e => {
+  p[f] = e.target.value === '' ? '' : Number(e.target.value);
+  if (['batarya', 'tuketim', 'maxKw'].includes(f)) { p.arac = 'ozel'; $('arac').value = 'ozel'; }
+  render();
+});
+$('arac').onchange = e => {
+  const c = CARS.find(x => x.id === e.target.value);
+  p.arac = e.target.value;
+  if (c) Object.assign(p, { batarya: c.batarya, tuketim: c.tuketim, maxKw: c.maxKw });
+  fill(); render();
+};
+$('chargers').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  p.istasyonKw = +b.dataset.kw; fill(); render();
+});
+document.querySelectorAll('.routes button').forEach(b => b.onclick = () => { p.mesafe = +b.dataset.km; fill(); render(); });
+
+/* ---------- sonuç ---------- */
+function segments(plan, total, kind) {
+  // sürüş ve durakları sırayla diz
+  const segs = [];
+  let prevKm = 0;
+  const mesafe = +p.mesafe;
+  for (const s of plan.stops) {
+    segs.push({ t: 'd', dk: (s.km - prevKm) / mesafe * plan.surusDk });
+    segs.push({ t: kind, dk: s.toplamDk });
+    prevKm = s.km;
+  }
+  segs.push({ t: 'd', dk: (mesafe - prevKm) / mesafe * plan.surusDk });
+  return segs.map(s => `<div class="seg ${s.t}" style="width:${(s.dk / total * 100).toFixed(2)}%" title="${s.t === 'd' ? 'sürüş' : s.t === 'c' ? 'şarj' : 'benzin'} ${fmtDk(s.dk)}"></div>`).join('');
+}
+
+function render() {
+  let r;
+  try { r = compare(p); $('err').textContent = ''; }
+  catch (e) { $('err').textContent = e.message; save(); return; }
+  last = r;
+  const total = Math.max(r.ev.toplamDk, r.gaz.toplamDk);
+  $('evTrack').innerHTML = segments(r.ev, total, 'c') + '<span class="car" id="evCar">🚙</span>';
+  $('gasTrack').innerHTML = segments(r.gaz, total, 'f') + '<span class="car" id="gasCar">🚗</span>';
+  $('evCar').style.left = $('gasCar').style.left = '3%';
+  $('evTotal').textContent = fmtDk(r.ev.toplamDk);
+  $('gasTotal').textContent = fmtDk(r.gaz.toplamDk);
+  const fark = fmtDk(Math.abs(r.farkDk));
+  $('winner').innerHTML = r.kazanan === 'berabere' ? 'Berabere! 🤝'
+    : r.kazanan === 'ev' ? `<span class="ev">Elektrikli</span> ${fark} önde varıyor`
+    : `<span class="gaz">Benzinli</span> ${fark} önde varıyor`;
+  $('sStops').textContent = r.ev.stops.length;
+  $('sCharge').textContent = fmtDk(r.ev.durakDk);
+  $('sKmMin').textContent = kmPerMinute(p).toLocaleString('tr-TR', { maximumFractionDigits: 1 });
+  $('stops').innerHTML = r.ev.stops.length
+    ? r.ev.stops.map(s => `<li>${s.km}. km: %${s.from} → %${s.to} <span>(${fmtDk(s.dk)} şarj + ${p.durakEk} dk)</span></li>`).join('')
+    : `<li>Hiç durmadan varıyorum, kalan şarj %${r.ev.varis}.</li>`;
+  $('cost').innerHTML = `<div><b>${tl(r.ev.maliyet)}</b><span>⚡ ${Math.round(r.ev.enerji)} kWh</span></div>
+    <div><b>${tl(r.gaz.maliyet)}</b><span>⛽ ${Math.round(r.gaz.enerji)} L</span></div>`;
+  save();
+}
+
+/* ---------- yarış animasyonu ---------- */
+function posAt(plan, total, tMin) {
+  // tMin anında arabanın çubuk üzerindeki yeri (zaman çubuğu, yani yüzde = t / total)
+  return Math.min(97, Math.max(3, Math.min(plan.toplamDk, tMin) / total * 100));
+}
+$('bRace').onclick = () => {
+  if (!last) return;
+  const total = Math.max(last.ev.toplamDk, last.gaz.toplamDk);
+  const start = performance.now(), dur = 4000;
+  const step = now => {
+    const k = Math.min(1, (now - start) / dur), t = k * total;
+    $('evCar').style.left = `${posAt(last.ev, total, t)}%`;
+    $('gasCar').style.left = `${posAt(last.gaz, total, t)}%`;
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+};
+
+load(); fill(); render();
+</script>
 </body>
 </html>
